@@ -5,6 +5,7 @@ import { AuthProvider } from '@/components/providers/AuthProvider';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { MemberDashboardPage } from '@/pages/member/MemberDashboardPage';
 import { OwnerPortalPage } from '@/pages/owner/OwnerPortalPage';
+import { FeaturesPage } from '@/pages/public/FeaturesPage';
 import { LandingPage } from '@/pages/public/LandingPage';
 import { LoginPage } from '@/pages/public/LoginPage';
 import { PackagesPage } from '@/pages/public/PackagesPage';
@@ -31,6 +32,7 @@ export function App() {
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/paket" element={<PackagesPage />} />
+              <Route path="/fitur" element={<FeaturesPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route

@@ -76,7 +76,7 @@ export function LandingPage() {
         {/* Center Typography + Athlete Cutout + 4 Floating Cards */}
         <div className="relative z-10 mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-end pt-2">
           {/* Giant 2-line Display Headline behind athlete's head */}
-          <h1 className="relative z-10 text-center font-sans text-4xl font-extrabold leading-[0.98] tracking-tight text-[#eef6d2] sm:text-6xl lg:text-[5.25rem]">
+          <h1 className="relative z-10 text-center font-fitnaya text-4xl font-extrabold leading-[0.98] tracking-tight text-[#eef6d2] sm:text-6xl lg:text-[5.25rem]">
             Sculpt <span className="text-[#78844c]">Your</span> Body,
             <br />
             Elevate <span className="text-[#78844c]">Your</span> Spirit

@@ -70,6 +70,17 @@ export interface ClassSchedule {
   booked_count: number;
 }
 
+export interface SaasPlan {
+  id: string;
+  name: string;
+  price_idr: number;
+  max_branches: number;
+  max_members: number | null;
+  feature_flags: Record<string, boolean>;
+  is_active: boolean;
+  created_at: string;
+}
+
 export interface ApiEnvelope<T> {
   success: boolean;
   data: T;

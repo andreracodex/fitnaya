@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogOut, Search } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useTenant } from '@/components/providers/ThemeProvider';
+import { BrandLockup } from '@/components/ui/BrandLogo';
 import { cn } from '@/lib/utils';
 
 export interface NavItem {
@@ -32,28 +33,19 @@ export function DashboardLayout({
     navigate('/login');
   };
 
-  const words = tenant.gym_name.trim().split(' ');
-  const firstWord = words[0] ?? 'Fitnaya';
-  const restWords = words.slice(1).join(' ');
-
   return (
     <div className="flex min-h-screen bg-[#070709] text-text">
       {/* LEFT FIXED SIDEBAR (fitportal style) */}
       <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-white/5 bg-[#0a0b0e] p-5 lg:flex">
         <div>
           {/* Brand Logo */}
-          <Link to="/" className="mb-6 flex items-center gap-2 text-lg font-extrabold italic tracking-tight">
-            {tenant.logo_url ? (
-              <img src={tenant.logo_url} alt={tenant.gym_name} className="h-6 w-6 rounded object-cover" />
-            ) : (
-              <svg className="h-5 w-5 shrink-0 fill-current text-primary-500" viewBox="0 0 24 24">
-                <path d="M4 19L7 3H20L19 7H10.5L9.5 11H17L16 15H8.5L7.5 19H4Z" />
-              </svg>
-            )}
-            <span className="truncate tracking-wide text-white">
-              {firstWord}
-              {restWords && <span className="text-primary-500"> {restWords}</span>}
-            </span>
+          <Link to="/" className="mb-6 flex items-center">
+            <BrandLockup
+              logoUrl={tenant.logo_url}
+              gymName={tenant.gym_name}
+              className="text-lg"
+              imgClassName="h-6"
+            />
           </Link>
 
           {/* Navigation Links */}

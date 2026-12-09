@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useTenant } from '@/components/providers/ThemeProvider';
+import { BrandLockup, BrandLogo } from '@/components/ui/BrandLogo';
 
 export function Footer() {
   const tenant = useTenant();
-  const words = tenant.gym_name.trim().split(' ');
-  const firstWord = words[0] ?? 'Fitnaya';
-  const restWords = words.slice(1).join(' ');
 
   const columns = {
     platform: {
@@ -21,11 +19,11 @@ export function Footer() {
     fitur: {
       title: 'Fitur',
       items: [
-        { to: '/#solusi', label: 'QR & RFID Gate' },
-        { to: '/#solusi', label: 'Booking & Waitlist' },
-        { to: '/#solusi', label: 'Freeze Membership' },
-        { to: '/#solusi', label: 'Personal Trainer' },
-        { to: '/#solusi', label: 'Kasir POS & Shift' },
+        { to: '/fitur', label: 'QR & RFID Gate' },
+        { to: '/fitur', label: 'Booking & Waitlist' },
+        { to: '/fitur', label: 'Freeze Membership' },
+        { to: '/fitur', label: 'Personal Trainer' },
+        { to: '/fitur', label: 'Kasir POS & Shift' },
       ],
     },
     sumberDaya: {
@@ -54,18 +52,8 @@ export function Footer() {
           {/* Brand & Newsletter Block */}
           <div className="flex w-full shrink-0 flex-col gap-6 xl:w-[28%]">
             <div>
-              <Link to="/" className="flex items-center gap-2 text-xl font-extrabold italic tracking-tight">
-                {tenant.logo_url ? (
-                  <img src={tenant.logo_url} alt={tenant.gym_name} className="h-6 w-6 rounded object-cover" />
-                ) : (
-                  <svg className="h-6 w-6 shrink-0 fill-current text-primary-500" viewBox="0 0 24 24">
-                    <path d="M4 19L7 3H20L19 7H10.5L9.5 11H17L16 15H8.5L7.5 19H4Z" />
-                  </svg>
-                )}
-                <span className="tracking-wide text-white">
-                  {firstWord}
-                  {restWords && <span className="text-primary-500"> {restWords}</span>}
-                </span>
+              <Link to="/" className="inline-flex items-center">
+                <BrandLockup logoUrl={tenant.logo_url} gymName={tenant.gym_name} imgClassName="h-7 sm:h-8" />
               </Link>
               <p className="mt-4 text-sm font-bold tracking-wide text-white">
                 SaaS &amp; White-Label Gym Management Platform
@@ -207,9 +195,7 @@ export function Footer() {
       {/* Middle Footer Value Propositions */}
       <div className="relative mx-auto mt-16 w-full max-w-[1343px] border-t border-primary-500/20 px-4 pt-10 sm:px-6 lg:px-8">
         <div className="pointer-events-none absolute bottom-0 right-0 translate-x-4 translate-y-3 select-none opacity-5">
-          <svg className="h-32 w-32 fill-current text-primary-500" viewBox="0 0 24 24">
-            <path d="M4 19L7 3H20L19 7H10.5L9.5 11H17L16 15H8.5L7.5 19H4Z" />
-          </svg>
+          <BrandLogo className="h-32 w-32" />
         </div>
 
         <div className="relative z-10 grid grid-cols-1 gap-8 text-left sm:grid-cols-2 xl:grid-cols-4">

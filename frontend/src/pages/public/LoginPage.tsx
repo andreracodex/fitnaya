@@ -9,6 +9,7 @@ import dotsImg from '@/assets/login/dots.png';
 import menWomenImg from '@/assets/login/men-women.png';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useTenant } from '@/components/providers/ThemeProvider';
+import { BrandLockup } from '@/components/ui/BrandLogo';
 import type { ApiEnvelope, AuthResponse } from '@/types/api';
 
 export function LoginPage() {
@@ -22,10 +23,6 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-
-  const words = tenant.gym_name.trim().split(' ');
-  const firstWord = words[0] ?? 'Fitnaya';
-  const restWords = words.slice(1).join(' ');
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     const x = event.clientX / window.innerWidth - 0.5;
@@ -119,14 +116,8 @@ export function LoginPage() {
       <div className="relative z-10 mx-auto grid w-full max-w-[1343px] flex-1 grid-cols-1 items-center px-4 py-4 sm:px-6 lg:grid-cols-12 lg:py-0 lg:px-8">
         {/* Left Column: Branding, Copy & Bullet list */}
         <div className="z-20 hidden h-full flex-col justify-between py-6 lg:col-span-4 lg:flex lg:py-10">
-          <Link to="/" className="flex items-center gap-2 text-2xl font-extrabold italic select-none">
-            <svg className="h-7 w-7 shrink-0 fill-current text-[#bffe00]" viewBox="0 0 24 24">
-              <path d="M4 19L7 3H20L19 7H10.5L9.5 11H17L16 15H8.5L7.5 19H4Z" />
-            </svg>
-            <span className="tracking-wide text-white">
-              {firstWord}
-              {restWords && <span className="text-[#bffe00]"> {restWords}</span>}
-            </span>
+          <Link to="/" className="inline-flex items-center select-none">
+            <BrandLockup logoUrl={tenant.logo_url} gymName={tenant.gym_name} imgClassName="h-8" />
           </Link>
 
           <div className="my-auto py-4">

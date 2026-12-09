@@ -124,6 +124,7 @@ async fn main() -> anyhow::Result<()> {
         // System & Public
         .route("/health", get(health_handler::health_check))
         .route("/api/public/tenant-config", get(auth_handler::get_tenant_config))
+        .route("/api/public/saas-plans", get(public_handler::list_saas_plans))
         .route("/api/plans", get(public_handler::list_plans))
         .route("/api/pt-packages", get(public_handler::list_pt_packages))
         .route("/api/pos/products", get(public_handler::list_pos_products))

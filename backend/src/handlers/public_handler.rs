@@ -11,6 +11,7 @@ use crate::{
         gamification::WorkoutGuideRow,
         membership::MembershipPlanRow,
         operations::{PosProductRow, TrialPassRequest, VerifyTrialOtpRequest},
+        saas::SaasPlanRow,
         trainer::PtPackageRow,
     },
     response::ApiResponse,
@@ -43,6 +44,20 @@ pub async fn list_plans(
         "#,
     )
     .bind(tenant.id())
+    .fetch_all(&state.db)
+    .await?;
+    Ok(ApiResponse::ok(rows))
+}
+
+pub async fn list_saas_plans(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+    let rows: Vec<SaasPlanRow> = sqlx::query_as(
+        r#"
+        SELECT id, name, price_idr, max_branches, max_members, feature_flags, is_active, created_at
+        FROM saas_plans
+        WHERE is_active = TRUE
+        ORDER BY price_idr ASC
+        "#,
+    )
     .fetch_all(&state.db)
     .await?;
     Ok(ApiResponse::ok(rows))

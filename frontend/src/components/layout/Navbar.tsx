@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useTenant } from '@/components/providers/ThemeProvider';
+import { BrandLockup } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 
@@ -21,13 +22,9 @@ export function Navbar() {
   const links = [
     { to: '/', label: 'Beranda' },
     { to: '/paket', label: 'Paket' },
-    { to: '/#keunggulan', label: 'Fitur' },
+    { to: '/fitur', label: 'Fitur' },
     { to: '/login', label: 'Portal' },
   ];
-
-  const words = tenant.gym_name.trim().split(' ');
-  const firstWord = words[0] ?? 'Fitnaya';
-  const restWords = words.slice(1).join(' ');
 
   return (
     <header
@@ -39,18 +36,8 @@ export function Navbar() {
       )}
     >
       <div className="mx-auto flex w-full max-w-[1343px] items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2 text-xl font-extrabold italic tracking-tight">
-          {tenant.logo_url ? (
-            <img src={tenant.logo_url} alt={tenant.gym_name} className="h-6 w-6 rounded object-cover" />
-          ) : (
-            <svg className="h-6 w-6 shrink-0 fill-current text-primary-500" viewBox="0 0 24 24">
-              <path d="M4 19L7 3H20L19 7H10.5L9.5 11H17L16 15H8.5L7.5 19H4Z" />
-            </svg>
-          )}
-          <span className="tracking-wide text-white">
-            {firstWord}
-            {restWords && <span className="text-primary-500"> {restWords}</span>}
-          </span>
+        <Link to="/" className="flex items-center">
+          <BrandLockup logoUrl={tenant.logo_url} gymName={tenant.gym_name} imgClassName="h-7 sm:h-8" />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex">
