@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --color-primary: #bffe00;
+  --color-secondary: #5970f6;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-background text-text antialiased font-sans;
+}
+
+a {
+  @apply transition-colors;
+}
+
+::selection {
+  background: rgba(191, 254, 0, 0.22);
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes floatTiltLeft {
+  0%, 100% {
+    transform: translateY(0px) rotate(-12deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(-12deg);
+  }
+}
+
+@keyframes floatTiltRight {
+  0%, 100% {
+    transform: translateY(0px) rotate(12deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(12deg);
+  }
+}
+
+.animate-float-left {
+  animation: floatTiltLeft 4.2s ease-in-out infinite;
+}
+
+.animate-float-right {
+  animation: floatTiltRight 4.6s ease-in-out infinite;
+}
