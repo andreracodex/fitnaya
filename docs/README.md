@@ -1,3 +1,5 @@
+🌐 **README:** [Bahasa Indonesia](../README.md) | [English](../README.en.md) | [한국어](../README.ko.md)
+
 # Fitnaya — SaaS & White-Label Gym Management System (Docs)
 
 Dokumentasi modular untuk membangun platform manajemen gym **SaaS Multi-Tenant + White-Label** dengan **Rust (`Axum` + `SQLx` + `PostgreSQL`)** dan **Static SPA (`Vite + React + TypeScript`)**. Setiap bagian dipisah per file agar mudah dibaca manusia dan hemat token saat dibaca AI Coding Agent.

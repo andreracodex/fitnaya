@@ -1,3 +1,5 @@
+🌐 **Root README:** [Bahasa Indonesia](../README.md) | [English](../README.en.md) | [한국어](../README.ko.md)
+
 # Fitnaya Backend (Rust / Axum / SQLx)
 
 Backend SaaS Multi-Tenant & White-Label untuk Sistem Manajemen Gym.
