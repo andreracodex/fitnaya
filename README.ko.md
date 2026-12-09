@@ -44,7 +44,7 @@ npm run dev:demo
 
 ## 문서 목차
 
-* [docs/README.md](./docs/README.md) — 문서 인덱스 및 단계별 가이드
+* [docs/ko/README.md](./docs/ko/README.md) — 문서 인덱스 (한국어)
 * [docs/01-architecture.md](./docs/01-architecture.md) — 백엔드 아키텍처 및 디렉토리 구조
 * [docs/02-rbac.md](./docs/02-rbac.md) — 5개 역할 권한 매트릭스
 * [docs/03-database-schema.md](./docs/03-database-schema.md) — PostgreSQL (`SQLx`) 스키마

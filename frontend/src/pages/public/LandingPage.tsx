@@ -1,9 +1,6 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Activity, Clock, Crown, Droplets, Dumbbell, Flame, Footprints, Heart, HeartPulse, Leaf, TrendingUp, UserCheck, Users } from 'lucide-react';
+import { Activity, ChevronLeft, ChevronRight, Clock, Crown, Droplets, Dumbbell, Flame, Footprints, Heart, HeartPulse, Leaf, Star, TrendingUp, UserCheck, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { apiFetch } from '@/api/client';
-import backgroundMarble from '@/assets/home/background-marble.png';
 import course1Img from '@/assets/courses/course-1.jpg';
 import course2Img from '@/assets/courses/course-2.jpg';
 import course3Img from '@/assets/courses/course-3.jpg';
@@ -14,14 +11,10 @@ import expLeftImg from '@/assets/home/exp-left.png';
 import expRightImg from '@/assets/home/exp-right.png';
 import heroAthleteImg from '@/assets/home/hero-athlete.png';
 import inspireAthleteImg from '@/assets/home/inspire-athlete.png';
-import stripsImg from '@/assets/home/strips.png';
+import trainer4Img from '@/assets/home/trainer-4.png';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
-import { formatIdr } from '@/lib/utils';
-import type { ApiEnvelope, MembershipPlan } from '@/types/api';
 
 const HERO_SLIDES = [
   { hours: '1.5', kcal: '550', poses: '20', sets: '5' },
@@ -32,48 +25,15 @@ const HERO_SLIDES = [
 export function LandingPage() {
   const [slideIdx, setSlideIdx] = useState(0);
   const [activeProgramIdx, setActiveProgramIdx] = useState(1);
+  const [activeTrainerIdx, setActiveTrainerIdx] = useState(0);
+  const [activeStoryIdx, setActiveStoryIdx] = useState(0);
+  const [ctaEmail, setCtaEmail] = useState('');
+  const [ctaJoined, setCtaJoined] = useState(false);
 
-  const { data: plansData } = useQuery({
-    queryKey: ['public-plans'],
-    queryFn: () => apiFetch<ApiEnvelope<MembershipPlan[]>>('/api/plans', {}, false),
-    retry: false,
-  });
-
-  const plans = plansData?.data ?? [];
   const stats = HERO_SLIDES[slideIdx];
 
   const prevSlide = () => setSlideIdx((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
   const nextSlide = () => setSlideIdx((i) => (i + 1) % HERO_SLIDES.length);
-
-  const solusiCards = [
-    {
-      to: '/member',
-      title: 'QR & RFID CHECK-IN',
-      desc: 'Scan QR dari HP atau tap RFID di turnstile otomatis tanpa antre di meja resepsionis.',
-    },
-    {
-      to: '/member',
-      title: 'BOOKING & WAITLIST',
-      desc: 'Pesan kelas favorit dengan penguncian kuota real-time dan promosi waitlist otomatis.',
-    },
-    {
-      to: '/trainer',
-      title: 'PERSONAL TRAINER',
-      desc: 'Atur jadwal ketersediaan trainer, sesi 1-on-1, progress body metrics & komisi otomatis.',
-    },
-    {
-      to: '/owner',
-      title: 'SAAS & WHITE-LABEL',
-      desc: 'Dukung multi-cabang, custom domain, branding dinamis, kasir POS, dan laporan PPN.',
-    },
-  ];
-
-  const metrics = [
-    { value: '2.500+', label: 'MEMBER AKTIF' },
-    { value: '1.200+', label: 'KELAS PER BULAN' },
-    { value: '320+', label: 'CABANG & GYM' },
-    { value: '98%', label: 'KEPUASAN PENGGUNA' },
-  ];
 
   return (
     <div className="min-h-screen bg-[#070709] text-text">
@@ -335,11 +295,10 @@ export function LandingPage() {
                 <div
                   key={item.title}
                   onClick={() => setActiveProgramIdx(idx)}
-                  className={`flex min-h-[230px] cursor-pointer flex-col justify-between rounded-[32px] p-7 transition-all duration-200 ${
-                    isActive
-                      ? 'bg-gradient-to-b from-[#404531] to-[#343828] shadow-[0_20px_50px_rgba(0,0,0,0.45)]'
-                      : 'bg-gradient-to-b from-[#181a13] to-[#12140f] hover:from-[#1f2218]'
-                  }`}
+                  className={`flex min-h-[230px] cursor-pointer flex-col justify-between rounded-[32px] p-7 transition-all duration-200 ${isActive
+                    ? 'bg-gradient-to-b from-[#404531] to-[#343828] shadow-[0_20px_50px_rgba(0,0,0,0.45)]'
+                    : 'bg-gradient-to-b from-[#181a13] to-[#12140f] hover:from-[#1f2218]'
+                    }`}
                 >
                   <div>
                     <div className="flex items-center gap-3.5">
@@ -349,9 +308,8 @@ export function LandingPage() {
                       <h3 className="text-xl font-bold tracking-tight text-white">{item.title}</h3>
                     </div>
                     <p
-                      className={`mt-4 text-[13px] leading-[1.55] ${
-                        isActive ? 'text-[#c8ccb8]' : 'text-[#9aa192]'
-                      }`}
+                      className={`mt-4 text-[13px] leading-[1.55] ${isActive ? 'text-[#c8ccb8]' : 'text-[#9aa192]'
+                        }`}
                     >
                       {item.desc}
                     </p>
@@ -361,11 +319,10 @@ export function LandingPage() {
                     <Link
                       to="/register"
                       onClick={(e) => e.stopPropagation()}
-                      className={`rounded-full px-5 py-2 text-xs font-bold text-[#090a07] transition-colors ${
-                        isActive
-                          ? 'bg-[#bffe00] hover:bg-[#ceff33]'
-                          : 'bg-[#708814] hover:bg-[#bffe00]'
-                      }`}
+                      className={`rounded-full px-5 py-2 text-xs font-bold text-[#090a07] transition-colors ${isActive
+                        ? 'bg-[#bffe00] hover:bg-[#ceff33]'
+                        : 'bg-[#708814] hover:bg-[#bffe00]'
+                        }`}
                     >
                       See Plan
                     </Link>
@@ -385,9 +342,8 @@ export function LandingPage() {
                   type="button"
                   aria-label={`Slide ${dotIdx + 1}`}
                   onClick={() => setActiveProgramIdx(dotIdx)}
-                  className={`h-2 rounded-full transition-all ${
-                    activeDot ? 'w-6 bg-primary-500' : 'w-2 bg-white/20 hover:bg-white/40'
-                  }`}
+                  className={`h-2 rounded-full transition-all ${activeDot ? 'w-6 bg-primary-500' : 'w-2 bg-white/20 hover:bg-white/40'
+                    }`}
                 />
               );
             })}
@@ -545,137 +501,284 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 6. SOLUSI LENGKAP SECTION */}
-      <section id="solusi" className="relative overflow-hidden border-t border-white/5 py-20">
-        <div className="absolute inset-0">
-          <img
-            src={backgroundMarble}
-            alt="Marble background"
-            className="h-full w-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-[#070709]/95" />
-        </div>
+      {/* 6. YOUR FITNESS GOALS, THEIR EXPERTISE (TRAINERS) SECTION */}
+      <section className="bg-[#070709] py-16 sm:py-20 select-none">
+        <div className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-sans text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
+              Your Fitness
+              <br />
+              <span className="text-[#e6f5a3]">Goals, Their Expertise</span>
+            </h2>
+            <p className="mt-3 text-xs leading-relaxed text-muted sm:text-sm">
+              Our Team Of Certified Trainers Brings Unparalleled Expertise To Help You Achieve Your
+              Fitness Goals.
+            </p>
+          </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-[1343px] px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-            <div className="flex flex-col justify-start lg:col-span-3">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-primary-500">
-                UNTUK SEMUA KEBUTUHAN
-              </span>
-              <h2 className="mt-2 font-condensed text-4xl font-extrabold uppercase leading-[0.95] text-white sm:text-5xl">
-                SOLUSI LENGKAP OPERASIONAL GYM
-              </h2>
-              <p className="mt-4 text-xs leading-relaxed text-muted">
-                Kami hadir untuk membantu pemilik gym, trainer, staf resepsionis, dan member
-                berinteraksi dalam satu ekosistem digital.
-              </p>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-9 xl:grid-cols-4">
-              {solusiCards.map((c) => (
-                <Link
-                  key={c.title}
-                  to={c.to}
-                  className="group flex min-h-[195px] flex-col justify-between rounded-2xl border border-white/5 bg-[#111218] p-5 shadow-md transition-all hover:border-primary-500/20 hover:bg-[#15161f]"
+          <div className="mt-12 grid gap-8 sm:grid-cols-3">
+            {[
+              [
+                { name: 'Blake Hunter', img: inspireAthleteImg },
+                { name: 'Liam Crossfit', img: expLeftImg },
+                { name: 'Logan Torque', img: expRightImg },
+              ],
+              [
+                { name: 'Liam Crossfit', img: expLeftImg },
+                { name: 'Logan Torque', img: expRightImg },
+                { name: 'Marcus Steel', img: trainer4Img },
+              ],
+              [
+                { name: 'Logan Torque', img: expRightImg },
+                { name: 'Marcus Steel', img: trainer4Img },
+                { name: 'Blake Hunter', img: inspireAthleteImg },
+              ],
+            ][activeTrainerIdx].map((trainer) => (
+              <Link key={trainer.name} to="/trainer" className="group block text-center">
+                <div
+                  className="relative mx-auto flex h-[320px] w-full items-end justify-center overflow-hidden"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 50% 45%, rgba(191,254,0,0.09), #11130d 65%, #090a08 100%)',
+                    clipPath:
+                      'polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px)',
+                  }}
                 >
-                  <div>
-                    <div className="mb-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/5 bg-[#181920] transition-colors group-hover:border-primary-500/10">
-                      <svg className="h-5 w-5 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    </div>
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-primary-500">
-                      {c.title}
-                    </h3>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-muted/95">{c.desc}</p>
-                  </div>
-                  <div className="mt-3">
-                    <svg
-                      className="h-3.5 w-3.5 text-primary-500 transition-transform group-hover:translate-x-1"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={3}
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                  </div>
-                </Link>
-              ))}
-            </div>
+                  <img
+                    src={trainer.img}
+                    alt={trainer.name}
+                    className="h-[92%] w-auto object-contain object-bottom grayscale contrast-125 transition-all duration-500 ease-out group-hover:scale-105 group-hover:grayscale-0 group-hover:contrast-100"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#090a08] to-transparent" />
+                </div>
+                <p className="mt-4 text-sm font-bold text-[#e6f5a3] transition-colors group-hover:text-[#bffe00]">
+                  {trainer.name}
+                </p>
+              </Link>
+            ))}
+          </div>
+
+          {/* Slanted Pill Indicators */}
+          <div className="mt-8 flex items-center justify-center gap-2">
+            {[0, 1, 2].map((idx) => (
+              <button
+                key={idx}
+                type="button"
+                aria-label={`Trainer slide ${idx + 1}`}
+                onClick={() => setActiveTrainerIdx(idx)}
+                className={`h-1.5 w-4 -skew-x-12 rounded-sm transition-colors ${activeTrainerIdx === idx ? 'bg-[#bffe00]' : 'bg-white/20 hover:bg-white/40'
+                  }`}
+              />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 3. METRICS BANNER */}
-      <div className="relative w-full overflow-hidden bg-transparent py-6 sm:py-8 md:py-10 select-none">
-        <div className="absolute inset-0 z-0 flex items-center justify-center">
-          <img
-            src={stripsImg}
-            alt="Paint Stripe Background"
-            className="h-full w-full scale-y-110 object-cover md:scale-y-100"
-          />
-        </div>
-        <div className="relative z-10 mx-auto w-full max-w-[1343px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-4 text-center text-black sm:gap-6 md:grid-cols-4">
-            {metrics.map((stat) => (
-              <div
-                key={stat.label}
-                className="flex flex-col items-center justify-center border-r border-black/10 px-2 last:border-r-0"
-              >
-                <span className="font-condensed text-2xl font-extrabold leading-none sm:text-3xl md:text-5xl">
-                  {stat.value}
-                </span>
-                <span className="mt-1 font-condensed text-[10px] font-bold uppercase tracking-wider opacity-90 sm:text-xs md:text-sm">
-                  {stat.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 4. MEMBERSHIP PLANS SECTION */}
-      {plans.length > 0 && (
-        <section id="paket" className="mx-auto w-full max-w-[1343px] px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mb-8">
-            <p className="text-xs font-extrabold uppercase tracking-widest text-primary-500">
-              Membership Plans
-            </p>
-            <h2 className="font-condensed text-4xl font-extrabold uppercase text-white">
-              Pilih Paket Latihan
+      {/* 7. YOUR SUCCESS STORIES, OUR INSPIRATION SECTION */}
+      <section className="bg-[#070709] py-16 sm:py-24 select-none">
+        <div className="mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-sans text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
+              Your Success
+              <br />
+              Stories, <span className="text-[#e6f5a3]">Our Inspiration</span>
             </h2>
+            <p className="mt-3 text-xs leading-relaxed text-muted sm:text-sm">
+              See How Our Customers Have Achieved Their Goals And Let Their Journeys Inspire Yours!
+            </p>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {plans.map((plan) => (
-              <Card key={plan.id} className="flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-condensed text-2xl font-bold uppercase text-white">
-                      {plan.name}
-                    </h3>
-                    <Badge tone={plan.is_all_branch ? 'success' : 'default'}>
-                      {plan.is_all_branch ? 'All Branch' : 'Single Branch'}
-                    </Badge>
+
+          {(() => {
+            const stories = [
+              {
+                name: 'James T.',
+                location: 'Jakarta, ID',
+                quote:
+                  '"I love the variety of workouts and classes. Whether it\'s HIIT, Yoga, or Strength Training, there\'s always something new to try. The progress tracking keeps me motivated!"',
+                img: trainer4Img,
+                shortName: 'James T.',
+              },
+              {
+                name: 'Ryan Blaze',
+                location: 'Surabaya, ID',
+                quote:
+                  '"Booking kelas dan freeze membership saat dinas luar kota sangat praktis. QR check-in bikin masuk gym cuma butuh 1 detik!"',
+                img: expLeftImg,
+                shortName: 'Ryan Blaze',
+              },
+              {
+                name: 'Ethan Maxx',
+                location: 'Bandung, ID',
+                quote:
+                  '"Sesi Personal Trainer dan pencatatan body metrics benar-benar membantu saya menurunkan lemak tubuh dan menaikkan massa otot dalam 3 bulan."',
+                img: expRightImg,
+                shortName: 'Ethan Maxx',
+              },
+            ];
+            const active = stories[activeStoryIdx];
+            const nextOne = stories[(activeStoryIdx + 1) % stories.length];
+            const nextTwo = stories[(activeStoryIdx + 2) % stories.length];
+
+            return (
+              <div className="mt-14 grid items-center gap-10 lg:grid-cols-12">
+                {/* Left Featured Story + Overlapping Frosted Quote Card */}
+                <div className="relative flex min-h-[380px] items-end lg:col-span-7">
+                  {/* Chamfered Olive Backdrop + B&W Athlete */}
+                  <div
+                    className="relative flex h-[360px] w-[72%] items-end justify-center overflow-hidden"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 55% 45%, rgba(191,254,0,0.12), #15180e 65%, #090a08 100%)',
+                      clipPath:
+                        'polygon(0 0, calc(100% - 36px) 0, 100% 36px, 100% 100%, 0 100%)',
+                    }}
+                  >
+                    <img
+                      src={active.img}
+                      alt={active.name}
+                      className="h-[95%] w-auto cursor-pointer object-contain object-bottom grayscale contrast-125 transition-all duration-500 ease-out hover:grayscale-0 hover:contrast-100"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#070709] to-transparent" />
                   </div>
-                  <p className="mt-3 font-condensed text-4xl font-black text-primary-500">
-                    {formatIdr(plan.price_idr)}
-                  </p>
-                  <p className="mt-1 text-xs text-muted">
-                    Berlaku {plan.duration_days} hari • Maks {plan.max_members} member
-                  </p>
-                  {plan.description && (
-                    <p className="mt-4 text-sm text-muted">{plan.description}</p>
-                  )}
+
+                  {/* Overlapping Glass Quote Card */}
+                  <div className="relative z-20 -ml-[32%] mb-6 w-[66%] rounded-2xl border border-white/15 bg-[#1b1e16]/85 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl">
+                    <p className="text-xs leading-relaxed text-white/90 sm:text-sm">
+                      {active.quote}
+                    </p>
+                    <div className="mt-5 flex items-end justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-bold text-white">&ndash; {active.name}</p>
+                        <p className="text-[10px] text-muted">{active.location}</p>
+                      </div>
+                      <div className="flex items-center gap-0.5 text-[#bffe00]">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className="h-3.5 w-3.5 fill-[#bffe00]" />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <Button className="mt-6 w-full font-bold" to="/register">
-                  Pilih Paket
-                </Button>
-              </Card>
-            ))}
+
+                {/* Right Controls + 2 Vertical Preview Cards */}
+                <div className="flex flex-col gap-5 lg:col-span-5">
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      aria-label="Previous story"
+                      onClick={() =>
+                        setActiveStoryIdx((i) => (i - 1 + stories.length) % stories.length)
+                      }
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-muted transition-colors hover:border-[#bffe00] hover:text-[#bffe00]"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next story"
+                      onClick={() => setActiveStoryIdx((i) => (i + 1) % stories.length)}
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-muted transition-colors hover:border-[#bffe00] hover:text-[#bffe00]"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    {[
+                      { item: nextOne, offset: 1 },
+                      { item: nextTwo, offset: 2 },
+                    ].map(({ item, offset }) => (
+                      <button
+                        key={item.name}
+                        type="button"
+                        onClick={() => setActiveStoryIdx((activeStoryIdx + offset) % stories.length)}
+                        className="group relative flex h-[250px] items-end justify-center overflow-hidden rounded-2xl border border-white/8 bg-[#12140f] text-left transition-all hover:border-[#bffe00]/30"
+                      >
+                        <img
+                          src={item.img}
+                          alt={item.shortName}
+                          className="h-[90%] w-auto object-contain object-bottom grayscale contrast-125 transition-all duration-500 ease-out group-hover:grayscale-0 group-hover:contrast-100"
+                        />
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#090a08] to-transparent" />
+                        <span
+                          className="absolute bottom-4 right-2.5 text-xs font-bold tracking-wide text-[#e6f5a3] transition-colors group-hover:text-[#bffe00]"
+                          style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+                        >
+                          {item.shortName}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      </section>
+
+      {/* 8. CONNECT ENGAGE TRANSFORM CTA BANNER */}
+      <section className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <div className="relative overflow-hidden rounded-[32px] bg-[#b4ef00] px-6 py-16 text-center shadow-[0_24px_60px_rgba(180,239,0,0.18)] sm:px-12 sm:py-20 lg:py-24">
+          {/* Subtle top checkerboard texture fading down */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[55%] opacity-20"
+            style={{
+              backgroundImage:
+                'linear-gradient(45deg, rgba(0,0,0,0.22) 25%, transparent 25%), linear-gradient(-45deg, rgba(0,0,0,0.22) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(0,0,0,0.22) 75%), linear-gradient(-45deg, transparent 75%, rgba(0,0,0,0.22) 75%)',
+              backgroundSize: '48px 48px',
+              backgroundPosition: '0 0, 0 24px, 24px -24px, -24px 0',
+              maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%)',
+              WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%)',
+            }}
+          />
+
+          <div className="relative z-10 mx-auto max-w-3xl">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#070709] sm:text-5xl lg:text-[54px] lg:leading-[1.1]">
+              Connect Engage Transform
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-xs font-medium text-[#070709]/80 sm:text-sm">
+              Join A Vibrant Community For Fuel Motivation, Engagement Drives Progress, And Transformation
+            </p>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (ctaEmail.trim()) {
+                  setCtaJoined(true);
+                  setCtaEmail('');
+                }
+              }}
+              className="mx-auto mt-8 flex max-w-md flex-col items-center justify-center gap-3 sm:flex-row"
+            >
+              <input
+                type="email"
+                required
+                value={ctaEmail}
+                onChange={(e) => {
+                  setCtaEmail(e.target.value);
+                  if (ctaJoined) setCtaJoined(false);
+                }}
+                placeholder="Your Email"
+                aria-label="Your Email"
+                className="h-11 w-full rounded-lg bg-white px-4 text-sm text-[#070709] placeholder:text-neutral-400 shadow-sm outline-none ring-1 ring-black/5 transition focus:ring-2 focus:ring-[#070709]"
+              />
+              <button
+                type="submit"
+                className="h-11 w-full shrink-0 rounded-lg bg-[#0c0d0b] px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1a1c17] sm:w-auto"
+              >
+                Join Now
+              </button>
+            </form>
+
+            {ctaJoined && (
+              <p className="mt-3 text-xs font-semibold text-[#070709]">
+                Thank you for joining! Check your inbox for your welcome invite.
+              </p>
+            )}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       <Footer />
     </div>

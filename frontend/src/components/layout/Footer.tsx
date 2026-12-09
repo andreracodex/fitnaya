@@ -15,7 +15,7 @@ export function Footer() {
         { to: '/staff', label: 'Staff & Check-in' },
         { to: '/trainer', label: 'Trainer Portal' },
         { to: '/owner', label: 'Owner Dashboard' },
-        { to: '/#paket', label: 'Paket & Harga' },
+        { to: '/paket', label: 'Paket & Harga' },
       ],
     },
     fitur: {

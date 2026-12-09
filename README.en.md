@@ -44,7 +44,7 @@ npm run dev:demo
 
 ## Documentation Index
 
-* [docs/README.md](./docs/README.md) — Documentation index & staged AI guide
+* [docs/en/README.md](./docs/en/README.md) — Documentation index (English)
 * [docs/01-architecture.md](./docs/01-architecture.md) — Backend architecture & directory layout
 * [docs/02-rbac.md](./docs/02-rbac.md) — 5-role access control matrix
 * [docs/03-database-schema.md](./docs/03-database-schema.md) — PostgreSQL (`SQLx`) schema

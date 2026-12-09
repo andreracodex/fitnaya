@@ -1,4 +1,5 @@
 🌐 **README:** [Bahasa Indonesia](../README.md) | [English](../README.en.md) | [한국어](../README.ko.md)
+📖 **Docs Language:** **Bahasa Indonesia** | [English](./en/README.md) | [한국어](./ko/README.md)
 
 # Fitnaya — SaaS & White-Label Gym Management System (Docs)
 

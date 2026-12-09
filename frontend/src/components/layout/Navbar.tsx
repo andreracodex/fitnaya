@@ -20,7 +20,7 @@ export function Navbar() {
 
   const links = [
     { to: '/', label: 'Beranda' },
-    { to: '/#paket', label: 'Paket' },
+    { to: '/paket', label: 'Paket' },
     { to: '/#keunggulan', label: 'Fitur' },
     { to: '/login', label: 'Portal' },
   ];
