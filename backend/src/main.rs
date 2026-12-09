@@ -125,6 +125,8 @@ async fn main() -> anyhow::Result<()> {
         .route("/health", get(health_handler::health_check))
         .route("/api/public/tenant-config", get(auth_handler::get_tenant_config))
         .route("/api/public/saas-plans", get(public_handler::list_saas_plans))
+        .route("/api/public/hero", get(public_handler::get_landing_hero))
+        .route("/api/public/cms/{section}", get(public_handler::get_cms_section))
         .route("/api/plans", get(public_handler::list_plans))
         .route("/api/pt-packages", get(public_handler::list_pt_packages))
         .route("/api/pos/products", get(public_handler::list_pos_products))
@@ -232,6 +234,8 @@ async fn main() -> anyhow::Result<()> {
             get(superadmin_handler::list_saas_plans).post(superadmin_handler::create_saas_plan),
         )
         .route("/api/superadmin/saas-plans/{id}", put(superadmin_handler::update_saas_plan))
+        .route("/api/superadmin/hero", put(superadmin_handler::update_landing_hero))
+        .route("/api/superadmin/cms/{section}", put(superadmin_handler::update_cms_section))
         .route("/api/superadmin/reports/platform", get(superadmin_handler::platform_report))
         .merge(rate_limited_routes)
         .merge(SwaggerUi::new("/swagger-ui").url("/api-docs/openapi.json", ApiDoc::openapi()))

@@ -122,7 +122,7 @@ export function RegisterPage() {
           </Link>
 
           <div className="my-auto py-8">
-            <h1 className="font-condensed text-3xl font-extrabold uppercase leading-[0.95] tracking-tight text-white md:text-4xl lg:text-[2.75rem]">
+            <h1 className="font-fitnaya text-3xl font-extrabold uppercase leading-[0.98] tracking-tight text-[#eef6d2] md:text-4xl lg:text-[2.75rem]">
               MULAI PERJALANAN
               <br />
               <span className="text-[#bffe00]">FITNESS ANDA</span>

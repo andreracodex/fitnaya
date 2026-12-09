@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Activity, ChevronLeft, ChevronRight, Clock, Crown, Droplets, Dumbbell, Flame, Footprints, Heart, HeartPulse, Leaf, Star, TrendingUp, UserCheck, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { apiFetch } from '@/api/client';
 import course1Img from '@/assets/courses/course-1.jpg';
 import course2Img from '@/assets/courses/course-2.jpg';
 import course3Img from '@/assets/courses/course-3.jpg';
@@ -15,12 +17,27 @@ import trainer4Img from '@/assets/home/trainer-4.png';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/Button';
+import { DEFAULT_LANDING_SECTIONS_CMS, useCmsSection } from '@/lib/cms';
+import type { ApiEnvelope, LandingHeroConfig } from '@/types/api';
 
-const HERO_SLIDES = [
-  { hours: '1.5', kcal: '550', poses: '20', sets: '5' },
-  { hours: '1.0', kcal: '720', poses: '14', sets: '8' },
-  { hours: '2.0', kcal: '640', poses: '24', sets: '6' },
-];
+const DEFAULT_HERO: LandingHeroConfig = {
+  line1_before: 'Sculpt',
+  line1_accent: 'Your',
+  line1_after: 'Body,',
+  line2_before: 'Elevate',
+  line2_accent: 'Your',
+  line2_after: 'Spirit',
+  image_url: null,
+  social_count: '12k+',
+  social_label: 'Happy Spirits',
+  cta_label: "Let's Start >>>",
+  cta_to: '/register',
+  slides: [
+    { hours: '1.5', kcal: '550', poses: '20', sets: '5' },
+    { hours: '1.0', kcal: '720', poses: '14', sets: '8' },
+    { hours: '2.0', kcal: '640', poses: '24', sets: '6' },
+  ],
+};
 
 export function LandingPage() {
   const [slideIdx, setSlideIdx] = useState(0);
@@ -30,10 +47,19 @@ export function LandingPage() {
   const [ctaEmail, setCtaEmail] = useState('');
   const [ctaJoined, setCtaJoined] = useState(false);
 
-  const stats = HERO_SLIDES[slideIdx];
+  const { data: heroRes } = useQuery({
+    queryKey: ['public-hero'],
+    queryFn: () => apiFetch<ApiEnvelope<LandingHeroConfig>>('/api/public/hero', {}, false),
+    retry: false,
+  });
 
-  const prevSlide = () => setSlideIdx((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  const nextSlide = () => setSlideIdx((i) => (i + 1) % HERO_SLIDES.length);
+  const hero = heroRes?.data ?? DEFAULT_HERO;
+  const cms = useCmsSection('landing_sections', DEFAULT_LANDING_SECTIONS_CMS);
+  const heroSlides = hero.slides?.length ? hero.slides : DEFAULT_HERO.slides;
+  const stats = heroSlides[slideIdx % heroSlides.length] ?? heroSlides[0];
+
+  const prevSlide = () => setSlideIdx((i) => (i - 1 + heroSlides.length) % heroSlides.length);
+  const nextSlide = () => setSlideIdx((i) => (i + 1) % heroSlides.length);
 
   return (
     <div className="min-h-screen bg-[#070709] text-text">
@@ -77,9 +103,13 @@ export function LandingPage() {
         <div className="relative z-10 mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-end pt-2">
           {/* Giant 2-line Display Headline behind athlete's head */}
           <h1 className="relative z-10 text-center font-fitnaya text-4xl font-extrabold leading-[0.98] tracking-tight text-[#eef6d2] sm:text-6xl lg:text-[5.25rem]">
-            Sculpt <span className="text-[#78844c]">Your</span> Body,
+            {hero.line1_before}{' '}
+            <span className="text-[#78844c]">{hero.line1_accent}</span>{' '}
+            {hero.line1_after}
             <br />
-            Elevate <span className="text-[#78844c]">Your</span> Spirit
+            {hero.line2_before}{' '}
+            <span className="text-[#78844c]">{hero.line2_accent}</span>{' '}
+            {hero.line2_after}
           </h1>
 
           {/* Athlete + Floating Cards Container (cards tucked closely behind athlete's shoulders/arms) */}
@@ -108,7 +138,7 @@ export function LandingPage() {
             {/* Center B&W Athlete Image anchored flush to bottom (B&W -> Color on hover) */}
             <div className="relative z-20 flex w-full max-w-[440px] justify-center">
               <img
-                src={heroAthleteImg}
+                src={hero.image_url || heroAthleteImg}
                 alt="Muscular Athlete"
                 style={{
                   WebkitMaskImage:
@@ -160,16 +190,16 @@ export function LandingPage() {
               ))}
             </div>
             <div>
-              <span className="text-xl font-extrabold text-white">12k+</span>
-              <span className="ml-2 text-xs text-muted">Happy Spirits</span>
+              <span className="text-xl font-extrabold text-white">{hero.social_count}</span>
+              <span className="ml-2 text-xs text-muted">{hero.social_label}</span>
             </div>
           </div>
 
           <Button
-            to="/register"
+            to={hero.cta_to || '/register'}
             className="pointer-events-auto rounded-full bg-[#bffe00] px-7 py-3.5 text-sm font-bold text-black shadow-glow hover:bg-[#ceff33]"
           >
-            Let&apos;s Start &gt;&gt;&gt;
+            {hero.cta_label}
           </Button>
         </div>
       </section>
@@ -202,13 +232,13 @@ export function LandingPage() {
 
         {/* Centered Headline */}
         <div className="mx-auto w-full max-w-[1040px] px-4 text-center sm:px-6">
-          <h2 className="font-sans text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-            Inspired to
+          <h2 className="font-fitnaya text-3xl font-extrabold leading-tight tracking-tight text-[#eef6d2] sm:text-5xl">
+            {cms.inspired_line1}
             <br />
-            <span className="text-[#e6f5a3]">Inspire Your Best Self</span>
+            <span className="text-[#78844c]">{cms.inspired_line2}</span>
           </h2>
           <p className="mt-3 text-xs text-muted sm:text-sm">
-            We&apos;re Your Partner In Achieving A Healthier, Stronger, And More Confident You.
+            {cms.inspired_subtitle}
           </p>
 
           {/* Feature Showcase Card (matched to Discover cards: rounded-[32px], borderless, olive-charcoal gradient) */}
@@ -255,14 +285,13 @@ export function LandingPage() {
       <section className="bg-[#070709] py-16 sm:py-20 select-none">
         <div className="mx-auto w-full max-w-[1343px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-xl text-center">
-            <h2 className="font-sans text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-              Discover
+            <h2 className="font-fitnaya text-3xl font-extrabold leading-tight tracking-tight text-[#eef6d2] sm:text-5xl">
+              {cms.discover_line1}
               <br />
-              <span className="text-[#e6f5a3]">What Sets Us Apart</span>
+              <span className="text-[#78844c]">{cms.discover_line2}</span>
             </h2>
             <p className="mt-3 text-xs leading-relaxed text-muted sm:text-sm">
-              We Deliver A Fitness Experience That&apos;s Truly One-Of-A-Kind. Explore How We Help
-              You Achieve Your Goals Faster And Smarter.
+              {cms.discover_subtitle}
             </p>
           </div>
 
@@ -355,14 +384,13 @@ export function LandingPage() {
       <section className="bg-[#070709] py-16 sm:py-20 select-none">
         <div className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-xl text-center">
-            <h2 className="font-sans text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-              Train Smarter
+            <h2 className="font-fitnaya text-3xl font-extrabold leading-tight tracking-tight text-[#eef6d2] sm:text-5xl">
+              {cms.train_line1}
               <br />
-              <span className="text-[#e6f5a3]">Unleash Your Potential</span>
+              <span className="text-[#78844c]">{cms.train_line2}</span>
             </h2>
             <p className="mt-3 text-xs leading-relaxed text-muted sm:text-sm">
-              Unlock Your Full Potential With Our Expertly Designed Courses, Tailored To Help You
-              Maximize Results In Less Time.
+              {cms.train_subtitle}
             </p>
           </div>
 
@@ -396,7 +424,7 @@ export function LandingPage() {
                     />
                   </div>
                 </div>
-                <p className="mt-3.5 text-sm font-bold text-[#e6f5a3] transition-colors group-hover:text-[#bffe00]">
+                <p className="mt-3.5 text-sm font-bold text-[#78844c] transition-colors group-hover:text-[#bffe00]">
                   {course.title}
                 </p>
               </Link>
@@ -409,14 +437,13 @@ export function LandingPage() {
       <section className="bg-[#070709] py-16 sm:py-20 select-none">
         <div className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="font-sans text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-              Experience
+            <h2 className="font-fitnaya text-3xl font-extrabold leading-tight tracking-tight text-[#eef6d2] sm:text-5xl">
+              {cms.experience_line1}
               <br />
-              <span className="text-[#e6f5a3]">Fitness Like Never Before</span>
+              <span className="text-[#78844c]">{cms.experience_line2}</span>
             </h2>
             <p className="mt-3 text-xs leading-relaxed text-muted sm:text-sm">
-              Transform The Way You Train With Innovative Workouts, Expert Guidance, And
-              State-Of-The-Art Facilities.
+              {cms.experience_subtitle}
             </p>
           </div>
 
@@ -435,7 +462,7 @@ export function LandingPage() {
 
               {/* Right Copy + Tilted BPM Widget */}
               <div className="relative z-20 ml-auto flex h-full w-[58%] flex-col items-end text-right">
-                <h3 className="text-xl font-bold text-[#e6f5a3] sm:text-2xl">
+                <h3 className="text-xl font-bold text-[#78844c] sm:text-2xl">
                   Endurance Evolution
                 </h3>
                 <p className="mt-3 text-xs leading-relaxed text-[#b7bda9]">
@@ -475,7 +502,7 @@ export function LandingPage() {
 
               {/* Left Copy + Tilted Steps Widget */}
               <div className="relative z-20 mr-auto flex h-full w-[58%] flex-col items-start text-left">
-                <h3 className="text-xl font-bold text-[#e6f5a3] sm:text-2xl">Speed Surge</h3>
+                <h3 className="text-xl font-bold text-[#78844c] sm:text-2xl">Speed Surge</h3>
                 <p className="mt-3 text-xs leading-relaxed text-[#b7bda9]">
                   Boost Your Agility And Explosiveness With High-Intensity Sprint And Movement
                   Drills. Speed Surge Is Designed To Take Your Performance To The Next Level!
@@ -505,14 +532,13 @@ export function LandingPage() {
       <section className="bg-[#070709] py-16 sm:py-20 select-none">
         <div className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="font-sans text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-              Your Fitness
+            <h2 className="font-fitnaya text-3xl font-extrabold leading-tight tracking-tight text-[#eef6d2] sm:text-5xl">
+              {cms.trainers_line1}
               <br />
-              <span className="text-[#e6f5a3]">Goals, Their Expertise</span>
+              <span className="text-[#78844c]">{cms.trainers_line2}</span>
             </h2>
             <p className="mt-3 text-xs leading-relaxed text-muted sm:text-sm">
-              Our Team Of Certified Trainers Brings Unparalleled Expertise To Help You Achieve Your
-              Fitness Goals.
+              {cms.trainers_subtitle}
             </p>
           </div>
 
@@ -551,7 +577,7 @@ export function LandingPage() {
                   />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#090a08] to-transparent" />
                 </div>
-                <p className="mt-4 text-sm font-bold text-[#e6f5a3] transition-colors group-hover:text-[#bffe00]">
+                <p className="mt-4 text-sm font-bold text-[#78844c] transition-colors group-hover:text-[#bffe00]">
                   {trainer.name}
                 </p>
               </Link>
@@ -578,43 +604,26 @@ export function LandingPage() {
       <section className="bg-[#070709] py-16 sm:py-24 select-none">
         <div className="mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="font-sans text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-              Your Success
+            <h2 className="font-fitnaya text-3xl font-extrabold leading-tight tracking-tight text-[#eef6d2] sm:text-5xl">
+              {cms.stories_line1}
               <br />
-              Stories, <span className="text-[#e6f5a3]">Our Inspiration</span>
+              {cms.stories_line2_prefix}{' '}
+              <span className="text-[#78844c]">{cms.stories_line2_accent}</span>
             </h2>
             <p className="mt-3 text-xs leading-relaxed text-muted sm:text-sm">
-              See How Our Customers Have Achieved Their Goals And Let Their Journeys Inspire Yours!
+              {cms.stories_subtitle}
             </p>
           </div>
 
           {(() => {
-            const stories = [
-              {
-                name: 'James T.',
-                location: 'Jakarta, ID',
-                quote:
-                  '"I love the variety of workouts and classes. Whether it\'s HIIT, Yoga, or Strength Training, there\'s always something new to try. The progress tracking keeps me motivated!"',
-                img: trainer4Img,
-                shortName: 'James T.',
-              },
-              {
-                name: 'Ryan Blaze',
-                location: 'Surabaya, ID',
-                quote:
-                  '"Booking kelas dan freeze membership saat dinas luar kota sangat praktis. QR check-in bikin masuk gym cuma butuh 1 detik!"',
-                img: expLeftImg,
-                shortName: 'Ryan Blaze',
-              },
-              {
-                name: 'Ethan Maxx',
-                location: 'Bandung, ID',
-                quote:
-                  '"Sesi Personal Trainer dan pencatatan body metrics benar-benar membantu saya menurunkan lemak tubuh dan menaikkan massa otot dalam 3 bulan."',
-                img: expRightImg,
-                shortName: 'Ethan Maxx',
-              },
-            ];
+            const storyImages = [trainer4Img, expLeftImg, expRightImg];
+            const storiesData =
+              cms.stories?.length > 0 ? cms.stories : DEFAULT_LANDING_SECTIONS_CMS.stories;
+            const stories = storiesData.map((s, idx) => ({
+              ...s,
+              img: storyImages[idx % storyImages.length],
+              shortName: s.name,
+            }));
             const active = stories[activeStoryIdx];
             const nextOne = stories[(activeStoryIdx + 1) % stories.length];
             const nextTwo = stories[(activeStoryIdx + 2) % stories.length];
@@ -701,7 +710,7 @@ export function LandingPage() {
                         />
                         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#090a08] to-transparent" />
                         <span
-                          className="absolute bottom-4 right-2.5 text-xs font-bold tracking-wide text-[#e6f5a3] transition-colors group-hover:text-[#bffe00]"
+                          className="absolute bottom-4 right-2.5 text-xs font-bold tracking-wide text-[#78844c] transition-colors group-hover:text-[#bffe00]"
                           style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
                         >
                           {item.shortName}
@@ -734,11 +743,11 @@ export function LandingPage() {
           />
 
           <div className="relative z-10 mx-auto max-w-3xl">
-            <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#070709] sm:text-5xl lg:text-[54px] lg:leading-[1.1]">
-              Connect Engage Transform
+            <h2 className="font-fitnaya text-3xl font-extrabold tracking-tight text-[#070709] sm:text-5xl lg:text-[54px] lg:leading-[1.1]">
+              {cms.cta_title}
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-xs font-medium text-[#070709]/80 sm:text-sm">
-              Join A Vibrant Community For Fuel Motivation, Engagement Drives Progress, And Transformation
+              {cms.cta_subtitle}
             </p>
 
             <form
@@ -767,7 +776,7 @@ export function LandingPage() {
                 type="submit"
                 className="h-11 w-full shrink-0 rounded-lg bg-[#0c0d0b] px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1a1c17] sm:w-auto"
               >
-                Join Now
+                {cms.cta_button}
               </button>
             </form>
 

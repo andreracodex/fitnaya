@@ -91,3 +91,65 @@ pub struct PlatformReportResponse {
     pub total_members: i64,
     pub estimated_mrr_idr: i64,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct HeroSlide {
+    pub hours: String,
+    pub kcal: String,
+    pub poses: String,
+    pub sets: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct LandingHeroConfig {
+    pub line1_before: String,
+    pub line1_accent: String,
+    pub line1_after: String,
+    pub line2_before: String,
+    pub line2_accent: String,
+    pub line2_after: String,
+    pub image_url: Option<String>,
+    pub social_count: String,
+    pub social_label: String,
+    pub cta_label: String,
+    pub cta_to: String,
+    pub slides: Vec<HeroSlide>,
+}
+
+impl Default for LandingHeroConfig {
+    fn default() -> Self {
+        Self {
+            line1_before: "Sculpt".to_string(),
+            line1_accent: "Your".to_string(),
+            line1_after: "Body,".to_string(),
+            line2_before: "Elevate".to_string(),
+            line2_accent: "Your".to_string(),
+            line2_after: "Spirit".to_string(),
+            image_url: None,
+            social_count: "12k+".to_string(),
+            social_label: "Happy Spirits".to_string(),
+            cta_label: "Let's Start >>>".to_string(),
+            cta_to: "/register".to_string(),
+            slides: vec![
+                HeroSlide {
+                    hours: "1.5".to_string(),
+                    kcal: "550".to_string(),
+                    poses: "20".to_string(),
+                    sets: "5".to_string(),
+                },
+                HeroSlide {
+                    hours: "2.0".to_string(),
+                    kcal: "720".to_string(),
+                    poses: "24".to_string(),
+                    sets: "6".to_string(),
+                },
+                HeroSlide {
+                    hours: "1.0".to_string(),
+                    kcal: "410".to_string(),
+                    poses: "16".to_string(),
+                    sets: "4".to_string(),
+                },
+            ],
+        }
+    }
+}

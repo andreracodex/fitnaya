@@ -44,7 +44,8 @@ const config: Config = {
           'radial-gradient(circle at 10% 20%, rgba(191,254,0,0.08), transparent 35%), radial-gradient(circle at 90% 10%, rgba(255,255,255,0.01), transparent 30%), linear-gradient(180deg, #070709 0%, #0c0c10 100%)',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
         condensed: ['"Barlow Condensed"', 'sans-serif'],
       },
     },

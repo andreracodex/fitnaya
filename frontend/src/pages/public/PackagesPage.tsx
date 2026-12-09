@@ -6,7 +6,6 @@ import {
   ChevronDown,
   CreditCard,
   Crown,
-  Globe,
   Layers,
   Palette,
   ShieldCheck,
@@ -18,6 +17,7 @@ import { apiFetch } from '@/api/client';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/Button';
+import { DEFAULT_PACKAGES_PAGE_CMS, useCmsSection } from '@/lib/cms';
 import { cn, formatIdr } from '@/lib/utils';
 import type { ApiEnvelope, SaasPlan } from '@/types/api';
 
@@ -104,9 +104,8 @@ function getPlanTagline(plan: SaasPlan): string {
   if (lower.includes('pro')) {
     return 'Paket lengkap untuk gym modern & jaringan multi-cabang dengan branding sendiri.';
   }
-  return `Paket SaaS untuk operasional hingga ${
-    plan.max_branches >= 999 ? 'unlimited' : plan.max_branches
-  } cabang gym.`;
+  return `Paket SaaS untuk operasional hingga ${plan.max_branches >= 999 ? 'unlimited' : plan.max_branches
+    } cabang gym.`;
 }
 
 function getPlanFeatures(plan: SaasPlan): { label: string; included: boolean }[] {
@@ -136,6 +135,7 @@ function getPlanFeatures(plan: SaasPlan): { label: string; included: boolean }[]
 export function PackagesPage() {
   const [billing, setBilling] = useState<BillingCycle>('monthly');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const cms = useCmsSection('packages_page', DEFAULT_PACKAGES_PAGE_CMS);
 
   const { data, isLoading } = useQuery({
     queryKey: ['public-saas-plans'],
@@ -167,15 +167,18 @@ export function PackagesPage() {
           }}
         />
 
-        <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <h1 className="font-fitnaya text-4xl font-extrabold leading-[1.02] tracking-tight text-[#eef6d2] sm:text-5xl lg:text-6xl">
-            Paket <span className="text-[#78844c]">SaaS</span> Fleksibel untuk
+        <div className="relative z-10 mx-auto max-w-[1160px] text-center">
+          <h1 className="font-fitnaya text-4xl font-extrabold leading-[0.98] tracking-tight text-[#eef6d2] sm:text-6xl lg:text-[5.25rem]">
+            {cms.hero_line1_before}{' '}
+            <span className="text-[#78844c]">{cms.hero_line1_accent}</span>{' '}
+            {cms.hero_line1_after}
             <br />
-            Skala <span className="text-[#78844c]">Bisnis Gym</span> Anda
+            {cms.hero_line2_before}{' '}
+            <span className="text-[#78844c]">{cms.hero_line2_accent}</span>{' '}
+            {cms.hero_line2_after}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-neutral-400 sm:text-base">
-            Pilih paket berlangganan platform manajemen gym &amp; white-label yang sesuai dengan
-            jumlah cabang dan kebutuhan operasional tim Anda.
+            {cms.hero_subtitle}
           </p>
 
           {/* Billing Cycle Toggle */}
@@ -348,12 +351,14 @@ export function PackagesPage() {
       {/* INCLUDED IN EVERY SAAS PLAN */}
       <section className="border-y border-white/5 bg-[#0b0c0e] px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1260px]">
-          <div className="text-center">
-            <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">
-              Fondasi SaaS Siap Pakai di Semua Paket
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-fitnaya text-3xl font-extrabold leading-tight tracking-tight text-[#eef6d2] sm:text-5xl">
+              {cms.foundations_line1}
+              <br />
+              <span className="text-[#78844c]">{cms.foundations_line2}</span>
             </h2>
-            <p className="mt-2 text-sm text-neutral-400">
-              Infrastruktur multi-tenant yang aman dan cepat untuk mengelola operasional gym Anda.
+            <p className="mt-3 text-xs leading-relaxed text-neutral-400 sm:text-sm">
+              {cms.foundations_subtitle}
             </p>
           </div>
 
@@ -401,16 +406,18 @@ export function PackagesPage() {
       {/* FAQ SECTION */}
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="text-center">
-          <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">
-            Pertanyaan Seputar Paket SaaS
+          <h2 className="font-fitnaya text-3xl font-extrabold leading-tight tracking-tight text-[#eef6d2] sm:text-5xl">
+            {cms.faq_line1}
+            <br />
+            <span className="text-[#78844c]">{cms.faq_line2}</span>
           </h2>
-          <p className="mt-2 text-sm text-neutral-400">
-            Detail mengenai white-label, custom domain, migrasi data, dan upgrade paket.
+          <p className="mt-3 text-xs leading-relaxed text-neutral-400 sm:text-sm">
+            {cms.faq_subtitle}
           </p>
         </div>
 
         <div className="mt-8 space-y-3">
-          {SAAS_FAQS.map((item, idx) => {
+          {(cms.faqs?.length ? cms.faqs : SAAS_FAQS).map((item, idx) => {
             const isOpen = openFaq === idx;
             return (
               <div
@@ -439,28 +446,45 @@ export function PackagesPage() {
             );
           })}
         </div>
+      </section>
 
-        <div className="mt-10 rounded-2xl border border-[#bffe00]/25 bg-[#12160c] p-6 text-center sm:flex sm:items-center sm:justify-between sm:text-left">
-          <div>
-            <h3 className="text-base font-bold text-white">Butuh demo khusus atau paket custom?</h3>
-            <p className="mt-1 text-xs text-neutral-400 sm:text-sm">
-              Jelajahi seluruh modul platform atau masuk ke portal untuk mencoba langsung.
+      {/* BOTTOM CTA BANNER */}
+      <section className="mx-auto max-w-[1200px] px-4 pb-20 pt-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-[32px] bg-[#b4ef00] px-6 py-14 text-center text-[#070709] shadow-[0_24px_60px_rgba(180,239,0,0.16)] sm:px-12 sm:py-16">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[55%] opacity-20"
+            style={{
+              backgroundImage:
+                'linear-gradient(45deg, rgba(0,0,0,0.22) 25%, transparent 25%), linear-gradient(-45deg, rgba(0,0,0,0.22) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(0,0,0,0.22) 75%), linear-gradient(-45deg, transparent 75%, rgba(0,0,0,0.22) 75%)',
+              backgroundSize: '48px 48px',
+              backgroundPosition: '0 0, 0 24px, 24px -24px, -24px 0',
+              maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%)',
+              WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%)',
+            }}
+          />
+
+          <div className="relative z-10 mx-auto max-w-2xl">
+            <h2 className="font-fitnaya text-2xl font-extrabold tracking-tight sm:text-4xl">
+              {cms.cta_title}
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-xs font-medium text-[#070709]/80 sm:text-sm">
+              {cms.cta_subtitle}
             </p>
-          </div>
-          <div className="mt-4 flex flex-col gap-2 sm:mt-0 sm:flex-row">
-            <Link
-              to="/fitur"
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/15 px-5 py-2.5 text-xs font-bold text-white transition hover:border-[#bffe00] hover:text-[#bffe00] sm:text-sm"
-            >
-              <Globe className="h-4 w-4" />
-              Lihat Fitur
-            </Link>
-            <Link
-              to="/login"
-              className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#bffe00] px-6 py-2.5 text-xs font-bold text-[#070709] transition hover:brightness-110 sm:text-sm"
-            >
-              Masuk Portal
-            </Link>
+            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link
+                to="/login"
+                className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#070709] px-7 text-sm font-bold text-white transition hover:bg-[#191b16] sm:w-auto"
+              >
+                Masuk Portal
+              </Link>
+              <Link
+                to="/fitur"
+                className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#070709]/30 bg-white/40 px-7 text-sm font-bold text-[#070709] transition hover:bg-white/70 sm:w-auto"
+              >
+                Lihat Fitur
+              </Link>
+            </div>
           </div>
         </div>
       </section>

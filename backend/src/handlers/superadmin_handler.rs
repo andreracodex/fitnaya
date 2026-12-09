@@ -10,7 +10,7 @@ use crate::{
     error::AppError,
     middleware::auth::SuperAdminOnly,
     models::saas::{
-        CreateTenantRequest, PlatformReportResponse, SaasPlanRow, TenantRow,
+        CreateTenantRequest, LandingHeroConfig, PlatformReportResponse, SaasPlanRow, TenantRow,
         UpdateTenantStatusRequest, UpsertSaasPlanRequest,
     },
     response::ApiResponse,
@@ -206,4 +206,62 @@ pub async fn platform_report(
         total_members,
         estimated_mrr_idr,
     }))
+}
+
+pub async fn update_landing_hero(
+    State(state): State<AppState>,
+    _admin: SuperAdminOnly,
+    Json(mut req): Json<LandingHeroConfig>,
+) -> Result<impl IntoResponse, AppError> {
+    if req.slides.is_empty() {
+        req.slides = LandingHeroConfig::default().slides;
+    }
+    let val = serde_json::to_value(&req)
+        .map_err(|e| AppError::BadRequest(format!("Invalid hero config: {e}")))?;
+
+    sqlx::query(
+        r#"
+        INSERT INTO platform_settings (key, value, updated_at)
+        VALUES ('landing_hero', $1, NOW())
+        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
+        "#,
+    )
+    .bind(&val)
+    .execute(&state.db)
+    .await?;
+
+    Ok(ApiResponse::ok(req))
+}
+
+const ALLOWED_CMS_SECTIONS: &[&str] = &[
+    "landing_sections",
+    "packages_page",
+    "features_page",
+    "news_page",
+    "footer",
+];
+
+pub async fn update_cms_section(
+    State(state): State<AppState>,
+    _admin: SuperAdminOnly,
+    Path(section): Path<String>,
+    Json(value): Json<serde_json::Value>,
+) -> Result<impl IntoResponse, AppError> {
+    if !ALLOWED_CMS_SECTIONS.contains(&section.as_str()) {
+        return Err(AppError::NotFound("CMS section not found".to_string()));
+    }
+
+    sqlx::query(
+        r#"
+        INSERT INTO platform_settings (key, value, updated_at)
+        VALUES ($1, $2, NOW())
+        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
+        "#,
+    )
+    .bind(&section)
+    .bind(&value)
+    .execute(&state.db)
+    .await?;
+
+    Ok(ApiResponse::ok(value))
 }

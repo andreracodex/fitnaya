@@ -81,6 +81,28 @@ export interface SaasPlan {
   created_at: string;
 }
 
+export interface HeroSlide {
+  hours: string;
+  kcal: string;
+  poses: string;
+  sets: string;
+}
+
+export interface LandingHeroConfig {
+  line1_before: string;
+  line1_accent: string;
+  line1_after: string;
+  line2_before: string;
+  line2_accent: string;
+  line2_after: string;
+  image_url: string | null;
+  social_count: string;
+  social_label: string;
+  cta_label: string;
+  cta_to: string;
+  slides: HeroSlide[];
+}
+
 export interface ApiEnvelope<T> {
   success: boolean;
   data: T;

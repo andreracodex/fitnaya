@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useTenant } from '@/components/providers/ThemeProvider';
-import { BrandLockup, BrandLogo } from '@/components/ui/BrandLogo';
+import { BrandLockup } from '@/components/ui/BrandLogo';
+import { DEFAULT_FOOTER_CMS, useCmsSection } from '@/lib/cms';
 
 export function Footer() {
   const tenant = useTenant();
+  const footerCms = useCmsSection('footer', DEFAULT_FOOTER_CMS);
 
   const columns = {
     platform: {
@@ -29,6 +31,7 @@ export function Footer() {
     sumberDaya: {
       title: 'Sumber Daya',
       items: [
+        { to: '/news', label: 'News & Artikel' },
         { to: '/register', label: 'Daftar Member' },
         { to: '/login', label: 'Login Portal' },
         { to: '/superadmin', label: 'SuperAdmin SaaS' },
@@ -56,11 +59,10 @@ export function Footer() {
                 <BrandLockup logoUrl={tenant.logo_url} gymName={tenant.gym_name} imgClassName="h-7 sm:h-8" />
               </Link>
               <p className="mt-4 text-sm font-bold tracking-wide text-white">
-                SaaS &amp; White-Label Gym Management Platform
+                {footerCms.tagline}
               </p>
               <p className="mt-2 text-xs leading-relaxed text-muted">
-                Menghubungkan member, trainer, staf operasional, dan pemilik gym dalam satu
-                ekosistem modern.
+                {footerCms.description}
               </p>
             </div>
 
@@ -152,19 +154,19 @@ export function Footer() {
                 Kontak
               </h4>
               <div className="flex flex-col gap-3 text-xs text-muted">
-                <span>hello@fitnaya.com</span>
-                <span>+62 812-3456-7890</span>
-                <span>Jakarta, Indonesia</span>
+                <span>{footerCms.email}</span>
+                <span>{footerCms.phone}</span>
+                <span>{footerCms.address}</span>
               </div>
             </div>
 
             <div className="flex flex-col gap-3 rounded-xl border border-white/5 bg-[#111218]/90 p-4 shadow-inner">
               <div>
                 <span className="block text-xs font-bold leading-none tracking-wide text-white">
-                  {tenant.gym_name} App
+                  {tenant.gym_name} {footerCms.app_title}
                 </span>
                 <span className="mt-1 block text-[10px] leading-relaxed text-muted">
-                  Akses QR check-in &amp; jadwal kelas langsung dari HP Anda.
+                  {footerCms.app_subtitle}
                 </span>
               </div>
               <div className="flex flex-col gap-2">
@@ -187,81 +189,6 @@ export function Footer() {
                   </div>
                 </a>
               </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Middle Footer Value Propositions */}
-      <div className="relative mx-auto mt-16 w-full max-w-[1343px] border-t border-primary-500/20 px-4 pt-10 sm:px-6 lg:px-8">
-        <div className="pointer-events-none absolute bottom-0 right-0 translate-x-4 translate-y-3 select-none opacity-5">
-          <BrandLogo className="h-32 w-32" />
-        </div>
-
-        <div className="relative z-10 grid grid-cols-1 gap-8 text-left sm:grid-cols-2 xl:grid-cols-4">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-primary-500/30 bg-primary-500/10 text-primary-500">
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <div>
-              <span className="block text-[11px] font-extrabold uppercase leading-snug tracking-wider text-white">
-                Built for Fitness.
-              </span>
-              <span className="block text-[11px] font-extrabold uppercase leading-snug tracking-wider text-primary-500">
-                Designed for Growth.
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/5 bg-[#111218] text-primary-500">
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                />
-              </svg>
-            </div>
-            <div>
-              <span className="block text-xs font-bold tracking-wide text-white">Aman &amp; Terpercaya</span>
-              <span className="mt-1 block text-[10px] leading-snug text-muted">
-                Data dilindungi enkripsi &amp; standar UU PDP.
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/5 bg-[#111218] text-primary-500">
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
-            </div>
-            <div>
-              <span className="block text-xs font-bold tracking-wide text-white">Komunitas Berkualitas</span>
-              <span className="mt-1 block text-[10px] leading-snug text-muted">
-                Terhubung dengan trainer &amp; member aktif.
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/5 bg-[#111218] text-primary-500">
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M7 12l3-3 3 3 4-4M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <div>
-              <span className="block text-xs font-bold tracking-wide text-white">Tumbuh Bersama</span>
-              <span className="mt-1 block text-[10px] leading-snug text-muted">
-                Satu platform untuk operasional &amp; retensi gym.
-              </span>
             </div>
           </div>
         </div>

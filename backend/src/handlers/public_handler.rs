@@ -1,4 +1,8 @@
-use axum::{extract::State, response::IntoResponse, Json};
+use axum::{
+    extract::{Path, State},
+    response::IntoResponse,
+    Json,
+};
 use chrono::{Duration, Utc};
 use serde::Serialize;
 use uuid::Uuid;
@@ -11,7 +15,7 @@ use crate::{
         gamification::WorkoutGuideRow,
         membership::MembershipPlanRow,
         operations::{PosProductRow, TrialPassRequest, VerifyTrialOtpRequest},
-        saas::SaasPlanRow,
+        saas::{LandingHeroConfig, SaasPlanRow},
         trainer::PtPackageRow,
     },
     response::ApiResponse,
@@ -61,6 +65,44 @@ pub async fn list_saas_plans(State(state): State<AppState>) -> Result<impl IntoR
     .fetch_all(&state.db)
     .await?;
     Ok(ApiResponse::ok(rows))
+}
+
+pub async fn get_landing_hero(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+    let raw: Option<serde_json::Value> =
+        sqlx::query_scalar("SELECT value FROM platform_settings WHERE key = 'landing_hero'")
+            .fetch_optional(&state.db)
+            .await?;
+
+    let config: LandingHeroConfig = raw
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default();
+
+    Ok(ApiResponse::ok(config))
+}
+
+const ALLOWED_CMS_SECTIONS: &[&str] = &[
+    "landing_sections",
+    "packages_page",
+    "features_page",
+    "news_page",
+    "footer",
+];
+
+pub async fn get_cms_section(
+    State(state): State<AppState>,
+    Path(section): Path<String>,
+) -> Result<impl IntoResponse, AppError> {
+    if !ALLOWED_CMS_SECTIONS.contains(&section.as_str()) {
+        return Err(AppError::NotFound("CMS section not found".to_string()));
+    }
+
+    let raw: Option<serde_json::Value> =
+        sqlx::query_scalar("SELECT value FROM platform_settings WHERE key = $1")
+            .bind(&section)
+            .fetch_optional(&state.db)
+            .await?;
+
+    Ok(ApiResponse::ok(raw))
 }
 
 pub async fn list_pt_packages(

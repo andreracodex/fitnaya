@@ -4,9 +4,17 @@
 
 @font-face {
   font-family: 'Fitnaya';
-  src: url('./fonts/Fitnaya-Reguler.ttf') format('truetype');
+  src: url('./fonts/Fitnaya-Regular.ttf') format('truetype');
   font-weight: 100 900;
   font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fitnaya';
+  src: url('./fonts/Fitnaya-Italic.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: italic;
   font-display: swap;
 }
 
@@ -46,18 +54,24 @@ a {
 }
 
 @keyframes floatTiltLeft {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px) rotate(-12deg);
   }
+
   50% {
     transform: translateY(-10px) rotate(-12deg);
   }
 }
 
 @keyframes floatTiltRight {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px) rotate(12deg);
   }
+
   50% {
     transform: translateY(-10px) rotate(12deg);
   }

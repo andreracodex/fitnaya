@@ -23,6 +23,7 @@ export function Navbar() {
     { to: '/', label: 'Beranda' },
     { to: '/paket', label: 'Paket' },
     { to: '/fitur', label: 'Fitur' },
+    { to: '/news', label: 'News' },
     { to: '/login', label: 'Portal' },
   ];
 

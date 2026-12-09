@@ -6,7 +6,6 @@ import {
   CalendarCheck2,
   CreditCard,
   Dumbbell,
-  Layers,
   Palette,
   QrCode,
   ShieldCheck,
@@ -19,6 +18,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { DEFAULT_FEATURES_PAGE_CMS, useCmsSection } from '@/lib/cms';
 import { cn } from '@/lib/utils';
 
 type FeatureCategory = 'all' | 'member' | 'trainer' | 'staff' | 'owner';
@@ -217,6 +217,7 @@ const WORKFLOW_STEPS = [
 
 export function FeaturesPage() {
   const [category, setCategory] = useState<FeatureCategory>('all');
+  const cms = useCmsSection('features_page', DEFAULT_FEATURES_PAGE_CMS);
 
   const visibleFeatures = useMemo(() => {
     if (category === 'all') return FEATURES;
@@ -238,16 +239,18 @@ export function FeaturesPage() {
           }}
         />
 
-        <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <h1 className="font-fitnaya text-4xl font-extrabold leading-[1.02] tracking-tight text-[#eef6d2] sm:text-5xl lg:text-6xl">
-            Satu <span className="text-[#78844c]">Ekosistem</span> Lengkap untuk
+        <div className="relative z-10 mx-auto max-w-[1160px] text-center">
+          <h1 className="font-fitnaya text-4xl font-extrabold leading-[0.98] tracking-tight text-[#eef6d2] sm:text-6xl lg:text-[5.25rem]">
+            {cms.hero_line1_before}{' '}
+            <span className="text-[#78844c]">{cms.hero_line1_accent}</span>{' '}
+            {cms.hero_line1_after}
             <br />
-            Operasional <span className="text-[#78844c]">Gym Modern</span>
+            {cms.hero_line2_before}{' '}
+            <span className="text-[#78844c]">{cms.hero_line2_accent}</span>{' '}
+            {cms.hero_line2_after}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-neutral-400 sm:text-base">
-            Dirancang untuk menghubungkan member, personal trainer, staf resepsionis, hingga
-            pemilik gym multi-cabang dalam satu platform SaaS &amp; white-label yang cepat dan
-            terstruktur.
+            {cms.hero_subtitle}
           </p>
 
           {/* Category Filter Tabs */}
@@ -322,19 +325,18 @@ export function FeaturesPage() {
       {/* WORKFLOW STRIP */}
       <section className="border-y border-white/5 bg-[#0b0c0e] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-[1260px]">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[#bffe00]">
-                <Layers className="h-3.5 w-3.5" />
-                Alur Terintegrasi
-              </span>
-              <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
-                Bagaimana Semua Modul Bekerja Bersama
-              </h2>
-            </div>
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-fitnaya text-3xl font-extrabold leading-tight tracking-tight text-[#eef6d2] sm:text-5xl">
+              {cms.workflow_line1}
+              <br />
+              <span className="text-[#78844c]">{cms.workflow_line2}</span>
+            </h2>
+            <p className="mt-3 text-xs leading-relaxed text-neutral-400 sm:text-sm">
+              {cms.workflow_subtitle}
+            </p>
             <Link
               to="/paket"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#bffe00] transition hover:underline"
+              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#bffe00] transition hover:underline"
             >
               Lihat Daftar Paket Harga
               <ArrowRight className="h-4 w-4" />
@@ -342,7 +344,7 @@ export function FeaturesPage() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {WORKFLOW_STEPS.map((item) => (
+            {(cms.workflow_steps?.length ? cms.workflow_steps : WORKFLOW_STEPS).map((item) => (
               <div
                 key={item.step}
                 className="relative rounded-2xl border border-white/10 bg-[#111216] p-6"
@@ -361,12 +363,11 @@ export function FeaturesPage() {
       {/* BOTTOM CTA BANNER */}
       <section className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="rounded-[28px] bg-[#b4ef00] px-6 py-12 text-center text-[#070709] sm:px-12 sm:py-14">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-4xl">
-            Siap Merasakan Pengalaman Gym Tanpa Ribet?
+          <h2 className="font-fitnaya text-2xl font-extrabold tracking-tight sm:text-4xl">
+            {cms.cta_title}
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-xs font-medium text-[#070709]/80 sm:text-sm">
-            Pilih paket membership yang sesuai atau daftar akun sekarang untuk mengakses seluruh
-            fitur digital kami.
+            {cms.cta_subtitle}
           </p>
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link

@@ -121,7 +121,7 @@ export function LoginPage() {
           </Link>
 
           <div className="my-auto py-4">
-            <h1 className="font-condensed text-2xl font-extrabold uppercase leading-[0.95] tracking-tight text-white md:text-3xl lg:text-[2.6rem]">
+            <h1 className="font-fitnaya text-2xl font-extrabold uppercase leading-[0.98] tracking-tight text-[#eef6d2] md:text-3xl lg:text-[2.6rem]">
               SELAMAT DATANG
               <br />
               <span className="text-[#bffe00]">KEMBALI DI</span>
