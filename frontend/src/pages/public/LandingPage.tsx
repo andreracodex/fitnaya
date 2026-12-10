@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, ChevronLeft, ChevronRight, Clock, Crown, Droplets, Dumbbell, Flame, Footprints, Heart, HeartPulse, Leaf, Star, TrendingUp, UserCheck, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -17,7 +17,12 @@ import trainer4Img from '@/assets/home/trainer-4.png';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/Button';
-import { DEFAULT_LANDING_SECTIONS_CMS, useCmsSection } from '@/lib/cms';
+import {
+  DEFAULT_LANDING_SECTION_ORDER,
+  DEFAULT_LANDING_SECTIONS_CMS,
+  type LandingSectionId,
+  useCmsSection,
+} from '@/lib/cms';
 import type { ApiEnvelope, LandingHeroConfig } from '@/types/api';
 
 const DEFAULT_HERO: LandingHeroConfig = {
@@ -60,6 +65,16 @@ export function LandingPage() {
 
   const prevSlide = () => setSlideIdx((i) => (i - 1 + heroSlides.length) % heroSlides.length);
   const nextSlide = () => setSlideIdx((i) => (i + 1) % heroSlides.length);
+
+  const hiddenSet = new Set(cms.hidden_sections ?? []);
+  const orderedSections: LandingSectionId[] = (
+    cms.section_order && cms.section_order.length > 0
+      ? [
+          ...cms.section_order,
+          ...DEFAULT_LANDING_SECTION_ORDER.filter((id) => !cms.section_order?.includes(id)),
+        ]
+      : DEFAULT_LANDING_SECTION_ORDER
+  ).filter((id) => !hiddenSet.has(id));
 
   return (
     <div className="min-h-screen bg-[#070709] text-text">
@@ -204,7 +219,9 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 2. BRAND LOGOS + INSPIRED TO INSPIRE YOUR BEST SELF SECTION */}
+      {(() => {
+        const sectionsMap: Record<LandingSectionId, ReactNode> = {
+          inspired: (
       <section className="border-t border-white/5 bg-[#070709] py-12 sm:py-16">
         {/* Top 6 Monochrome Partner Logos */}
         <div className="mx-auto mb-16 w-full max-w-[1160px] px-4 sm:px-6 lg:px-8">
@@ -280,8 +297,8 @@ export function LandingPage() {
           </div>
         </div>
       </section>
-
-      {/* 3. DISCOVER WHAT SETS US APART SECTION */}
+          ),
+          discover: (
       <section className="bg-[#070709] py-16 sm:py-20 select-none">
         <div className="mx-auto w-full max-w-[1343px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-xl text-center">
@@ -379,8 +396,8 @@ export function LandingPage() {
           </div>
         </div>
       </section>
-
-      {/* 4. TRAIN SMARTER UNLEASH YOUR POTENTIAL SECTION */}
+          ),
+          train: (
       <section className="bg-[#070709] py-16 sm:py-20 select-none">
         <div className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-xl text-center">
@@ -432,8 +449,8 @@ export function LandingPage() {
           </div>
         </div>
       </section>
-
-      {/* 5. EXPERIENCE FITNESS LIKE NEVER BEFORE SECTION */}
+          ),
+          experience: (
       <section className="bg-[#070709] py-16 sm:py-20 select-none">
         <div className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
@@ -527,8 +544,8 @@ export function LandingPage() {
           </div>
         </div>
       </section>
-
-      {/* 6. YOUR FITNESS GOALS, THEIR EXPERTISE (TRAINERS) SECTION */}
+          ),
+          trainers: (
       <section className="bg-[#070709] py-16 sm:py-20 select-none">
         <div className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
@@ -599,8 +616,8 @@ export function LandingPage() {
           </div>
         </div>
       </section>
-
-      {/* 7. YOUR SUCCESS STORIES, OUR INSPIRATION SECTION */}
+          ),
+          stories: (
       <section className="bg-[#070709] py-16 sm:py-24 select-none">
         <div className="mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
@@ -724,8 +741,8 @@ export function LandingPage() {
           })()}
         </div>
       </section>
-
-      {/* 8. CONNECT ENGAGE TRANSFORM CTA BANNER */}
+          ),
+          cta: (
       <section className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="relative overflow-hidden rounded-[32px] bg-[#b4ef00] px-6 py-16 text-center shadow-[0_24px_60px_rgba(180,239,0,0.18)] sm:px-12 sm:py-20 lg:py-24">
           {/* Subtle top checkerboard texture fading down */}
@@ -788,6 +805,10 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+          ),
+        };
+        return orderedSections.map((id) => <Fragment key={id}>{sectionsMap[id]}</Fragment>);
+      })()}
 
       <Footer />
     </div>

@@ -95,14 +95,12 @@ async fn issue_token_pair(
     let refresh_hash = hash_token(&raw_refresh);
     let refresh_exp = Utc::now() + Duration::days(config.refresh_token_exp_days);
 
-    sqlx::query(
-        "INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, $3)",
-    )
-    .bind(user.id)
-    .bind(&refresh_hash)
-    .bind(refresh_exp)
-    .execute(db)
-    .await?;
+    sqlx::query("INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, $3)")
+        .bind(user.id)
+        .bind(&refresh_hash)
+        .bind(refresh_exp)
+        .execute(db)
+        .await?;
 
     Ok(AuthResponse {
         access_token,
@@ -159,11 +157,13 @@ pub async fn register(
     .fetch_one(&mut *tx)
     .await?;
 
-    sqlx::query("INSERT INTO loyalty_wallets (user_id, tenant_id, points_balance) VALUES ($1, $2, 0)")
-        .bind(user.id)
-        .bind(tenant_id)
-        .execute(&mut *tx)
-        .await?;
+    sqlx::query(
+        "INSERT INTO loyalty_wallets (user_id, tenant_id, points_balance) VALUES ($1, $2, 0)",
+    )
+    .bind(user.id)
+    .bind(tenant_id)
+    .execute(&mut *tx)
+    .await?;
 
     let doc_ver = req.document_version.unwrap_or_else(|| "v1.0".to_string());
     for doc_type in ["terms_of_service", "liability_waiver"] {
@@ -210,7 +210,8 @@ pub async fn login(
     .fetch_optional(db)
     .await?;
 
-    let user = user.ok_or_else(|| AppError::Unauthorized("Invalid email or password".to_string()))?;
+    let user =
+        user.ok_or_else(|| AppError::Unauthorized("Invalid email or password".to_string()))?;
 
     if !user.is_active {
         return Err(AppError::Forbidden("Account is deactivated".to_string()));
@@ -517,32 +518,31 @@ pub async fn seed_defaults(db: &PgPool, config: &Config) -> anyhow::Result<()> {
     let mut tx = db.begin().await?;
 
     // 1. Ensure default SaaS Plan ("Pro")
-    let plan_id: Uuid = match sqlx::query_scalar::<_, Uuid>(
-        "SELECT id FROM saas_plans WHERE name = 'Pro' LIMIT 1",
-    )
-    .fetch_optional(&mut *tx)
-    .await?
-    {
-        Some(id) => id,
-        None => {
-            sqlx::query_scalar(
-                r#"
+    let plan_id: Uuid =
+        match sqlx::query_scalar::<_, Uuid>("SELECT id FROM saas_plans WHERE name = 'Pro' LIMIT 1")
+            .fetch_optional(&mut *tx)
+            .await?
+        {
+            Some(id) => id,
+            None => {
+                sqlx::query_scalar(
+                    r#"
                 INSERT INTO saas_plans (name, price_idr, max_branches, feature_flags)
                 VALUES ('Pro', 999000, 10, $1)
                 RETURNING id
                 "#,
-            )
-            .bind(json!({
-                "multi_branch": true,
-                "pt_module": true,
-                "turnstile_gate": true,
-                "custom_domain": true,
-                "csv_import": true
-            }))
-            .fetch_one(&mut *tx)
-            .await?
-        }
-    };
+                )
+                .bind(json!({
+                    "multi_branch": true,
+                    "pt_module": true,
+                    "turnstile_gate": true,
+                    "custom_domain": true,
+                    "csv_import": true
+                }))
+                .fetch_one(&mut *tx)
+                .await?
+            }
+        };
 
     // 2. Ensure default Tenant
     let tenant_id: Uuid = match sqlx::query_scalar::<_, Uuid>(
@@ -565,7 +565,7 @@ pub async fn seed_defaults(db: &PgPool, config: &Config) -> anyhow::Result<()> {
             sqlx::query_scalar(
                 r#"
                 INSERT INTO tenants (saas_plan_id, slug, gym_name, primary_color, secondary_color, status)
-                VALUES ($1, $2, 'Fitnaya Demo Gym', '#bffe00', '#191a24', 'active')
+                VALUES ($1, $2, 'Fitnaya', '#bffe00', '#191a24', 'active')
                 RETURNING id
                 "#,
             )
@@ -584,10 +584,12 @@ pub async fn seed_defaults(db: &PgPool, config: &Config) -> anyhow::Result<()> {
             .await?;
 
     if !branch_exists {
-        sqlx::query("INSERT INTO branches (tenant_id, name, address) VALUES ($1, 'Main Branch', 'Jakarta')")
-            .bind(tenant_id)
-            .execute(&mut *tx)
-            .await?;
+        sqlx::query(
+            "INSERT INTO branches (tenant_id, name, address) VALUES ($1, 'Main Branch', 'Jakarta')",
+        )
+        .bind(tenant_id)
+        .execute(&mut *tx)
+        .await?;
     }
 
     // 4. Ensure SuperAdmin
@@ -634,7 +636,10 @@ pub async fn seed_defaults(db: &PgPool, config: &Config) -> anyhow::Result<()> {
         .bind(&hash)
         .execute(&mut *tx)
         .await?;
-        tracing::info!("Default Owner seeded for tenant '{}'", config.default_tenant_slug);
+        tracing::info!(
+            "Default Owner seeded for tenant '{}'",
+            config.default_tenant_slug
+        );
     }
 
     tx.commit().await?;
@@ -643,11 +648,10 @@ pub async fn seed_defaults(db: &PgPool, config: &Config) -> anyhow::Result<()> {
 
 /// Optional demo data seeder triggered via `--seed-demo` CLI flag.
 pub async fn seed_demo(db: &PgPool, config: &Config) -> anyhow::Result<()> {
-    let tenant_id: Uuid =
-        sqlx::query_scalar("SELECT id FROM tenants WHERE slug = $1 LIMIT 1")
-            .bind(&config.default_tenant_slug)
-            .fetch_one(db)
-            .await?;
+    let tenant_id: Uuid = sqlx::query_scalar("SELECT id FROM tenants WHERE slug = $1 LIMIT 1")
+        .bind(&config.default_tenant_slug)
+        .fetch_one(db)
+        .await?;
 
     let plan_exists: bool =
         sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM membership_plans WHERE tenant_id = $1)")
@@ -680,7 +684,10 @@ pub async fn seed_demo(db: &PgPool, config: &Config) -> anyhow::Result<()> {
         .execute(db)
         .await?;
 
-        tracing::info!("Demo data seeded for tenant '{}'", config.default_tenant_slug);
+        tracing::info!(
+            "Demo data seeded for tenant '{}'",
+            config.default_tenant_slug
+        );
     }
 
     Ok(())

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 import type { ApiEnvelope } from '@/types/api';
@@ -9,7 +10,28 @@ export type CmsSectionKey =
   | 'news_page'
   | 'footer';
 
+export type LandingSectionId =
+  | 'inspired'
+  | 'discover'
+  | 'train'
+  | 'experience'
+  | 'trainers'
+  | 'stories'
+  | 'cta';
+
+export const DEFAULT_LANDING_SECTION_ORDER: LandingSectionId[] = [
+  'inspired',
+  'discover',
+  'train',
+  'experience',
+  'trainers',
+  'stories',
+  'cta',
+];
+
 export interface LandingSectionsCms {
+  section_order?: LandingSectionId[];
+  hidden_sections?: LandingSectionId[];
   inspired_line1: string;
   inspired_line2: string;
   inspired_subtitle: string;
@@ -110,6 +132,8 @@ export interface FooterCms {
 }
 
 export const DEFAULT_LANDING_SECTIONS_CMS: LandingSectionsCms = {
+  section_order: DEFAULT_LANDING_SECTION_ORDER,
+  hidden_sections: [],
   inspired_line1: 'Inspired to',
   inspired_line2: 'Inspire Your Best Self',
   inspired_subtitle: "We're Your Partner In Achieving A Healthier, Stronger, And More Confident You.",
@@ -364,8 +388,10 @@ export function useCmsSection<T extends object>(section: CmsSectionKey, fallback
     retry: false,
   });
 
-  if (data?.data && typeof data.data === 'object') {
-    return { ...fallback, ...data.data };
-  }
-  return fallback;
+  return useMemo(() => {
+    if (data?.data && typeof data.data === 'object') {
+      return { ...fallback, ...data.data };
+    }
+    return fallback;
+  }, [data, fallback]);
 }
