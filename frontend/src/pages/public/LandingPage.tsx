@@ -260,9 +260,9 @@ export function LandingPage() {
 
           {/* Feature Showcase Card (matched to Discover cards: rounded-[32px], borderless, olive-charcoal gradient) */}
           <div className="relative mt-10 overflow-hidden rounded-[32px] bg-gradient-to-b from-[#181a13] to-[#12140f] text-left shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
-            <div className="grid items-center lg:grid-cols-12">
-              {/* Left 2-col checklist */}
-              <div className="relative z-20 grid gap-x-8 gap-y-7 p-8 sm:grid-cols-2 sm:p-12 lg:col-span-8">
+            <div className="grid grid-cols-12 items-end sm:items-center">
+              {/* Left checklist */}
+              <div className="relative z-20 col-span-7 grid gap-x-4 gap-y-4 p-5 sm:col-span-8 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-7 sm:p-12">
                 {[
                   { icon: Leaf, label: 'Nutrition Guidance' },
                   { icon: UserCheck, label: 'Expert Trainers' },
@@ -273,18 +273,20 @@ export function LandingPage() {
                 ].map((item) => {
                   const Icon = item.icon;
                   return (
-                    <div key={item.label} className="flex items-center gap-3.5">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#05080d] text-[#bffe00]">
-                        <Icon className="h-5 w-5" strokeWidth={2.4} />
+                    <div key={item.label} className="flex items-center gap-2.5 sm:gap-3.5">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#05080d] text-[#bffe00] sm:h-11 sm:w-11">
+                        <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.4} />
                       </div>
-                      <span className="text-sm font-medium text-white">{item.label}</span>
+                      <span className="text-xs font-medium leading-tight text-white sm:text-sm">
+                        {item.label}
+                      </span>
                     </div>
                   );
                 })}
               </div>
 
               {/* Right Dramatic B&W Athlete (B&W -> Color on hover) */}
-              <div className="relative flex h-[280px] items-end justify-end overflow-hidden lg:col-span-4 lg:h-[340px]">
+              <div className="relative col-span-5 flex h-[250px] items-end justify-end overflow-hidden sm:col-span-4 sm:h-[320px] lg:h-[340px]">
                 <img
                   src={inspireAthleteImg}
                   alt="Fitnaya Athlete"
@@ -718,7 +720,7 @@ export function LandingPage() {
                         key={item.name}
                         type="button"
                         onClick={() => setActiveStoryIdx((activeStoryIdx + offset) % stories.length)}
-                        className="group relative flex h-[250px] items-end justify-center overflow-hidden rounded-2xl border border-white/8 bg-[#12140f] text-left transition-all hover:border-[#bffe00]/30"
+                        className="group relative flex h-[250px] items-end justify-center overflow-hidden rounded-2xl bg-[#12140f] text-left transition-all"
                       >
                         <img
                           src={item.img}

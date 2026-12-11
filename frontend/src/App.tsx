@@ -8,6 +8,7 @@ import { OwnerPortalPage } from '@/pages/owner/OwnerPortalPage';
 import { FeaturesPage } from '@/pages/public/FeaturesPage';
 import { LandingPage } from '@/pages/public/LandingPage';
 import { LoginPage } from '@/pages/public/LoginPage';
+import { NewsDetailPage } from '@/pages/public/NewsDetailPage';
 import { NewsPage } from '@/pages/public/NewsPage';
 import { PackagesPage } from '@/pages/public/PackagesPage';
 import { RegisterPage } from '@/pages/public/RegisterPage';
@@ -35,6 +36,7 @@ export function App() {
               <Route path="/paket" element={<PackagesPage />} />
               <Route path="/fitur" element={<FeaturesPage />} />
               <Route path="/news" element={<NewsPage />} />
+              <Route path="/news/:slug" element={<NewsDetailPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route

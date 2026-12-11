@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Calendar, Clock, Newspaper, User, X } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, Newspaper, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import course1Img from '@/assets/courses/course-1.jpg';
 import course2Img from '@/assets/courses/course-2.jpg';
@@ -27,7 +27,6 @@ const CATEGORY_FALLBACK_IMAGES = [
 
 export function NewsPage() {
   const [category, setCategory] = useState<NewsCategory>('all');
-  const [selectedArticle, setSelectedArticle] = useState<ResolvedArticle | null>(null);
   const cms = useCmsSection('news_page', DEFAULT_NEWS_PAGE_CMS);
 
   const articles: ResolvedArticle[] = useMemo(() => {
@@ -110,8 +109,8 @@ export function NewsPage() {
       {/* FEATURED ARTICLE (shown when filter is 'all') */}
       {category === 'all' && (
         <section className="mx-auto max-w-[1260px] px-4 pb-12 sm:px-6 lg:px-8">
-          <article
-            onClick={() => setSelectedArticle(featuredArticle)}
+          <Link
+            to={`/news/${featuredArticle.id}`}
             className="group grid cursor-pointer overflow-hidden rounded-3xl border border-[#bffe00]/30 bg-gradient-to-br from-[#16190f] via-[#111216] to-[#0b0c0f] transition-all hover:border-[#bffe00]/60 lg:grid-cols-12"
           >
             <div className="relative h-64 overflow-hidden lg:col-span-6 lg:h-auto">
@@ -160,7 +159,7 @@ export function NewsPage() {
                 </span>
               </div>
             </div>
-          </article>
+          </Link>
         </section>
       )}
 
@@ -181,9 +180,9 @@ export function NewsPage() {
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredArticles.map((article) => (
-              <article
+              <Link
                 key={article.id}
-                onClick={() => setSelectedArticle(article)}
+                to={`/news/${article.id}`}
                 className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-[#111216] transition-all duration-300 hover:border-[#bffe00]/45"
               >
                 <div>
@@ -227,7 +226,7 @@ export function NewsPage() {
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         )}
@@ -273,57 +272,6 @@ export function NewsPage() {
           </div>
         </div>
       </section>
-
-      {/* ARTICLE MODAL */}
-      {selectedArticle && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-          onClick={() => setSelectedArticle(null)}
-        >
-          <div
-            className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#111216] p-6 shadow-2xl sm:p-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedArticle(null)}
-              aria-label="Tutup artikel"
-              className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#070709]/80 text-neutral-300 transition hover:border-[#bffe00] hover:text-[#bffe00]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            <div className="overflow-hidden rounded-2xl">
-              <img
-                src={selectedArticle.image}
-                alt={selectedArticle.title}
-                className="h-56 w-full object-cover sm:h-64"
-              />
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-neutral-400">
-              <span className="rounded-full border border-[#bffe00]/30 bg-[#bffe00]/10 px-3 py-0.5 font-semibold text-[#bffe00]">
-                {selectedArticle.categoryLabel}
-              </span>
-              <span>{selectedArticle.publishedAt}</span>
-              <span>•</span>
-              <span>{selectedArticle.readTime}</span>
-              <span>•</span>
-              <span>{selectedArticle.author}</span>
-            </div>
-
-            <h2 className="mt-4 font-fitnaya text-2xl font-extrabold leading-tight text-[#eef6d2] sm:text-3xl">
-              {selectedArticle.title}
-            </h2>
-
-            <div className="mt-5 space-y-4 text-sm leading-relaxed text-neutral-300">
-              {selectedArticle.content.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
 
       <Footer />
     </div>
